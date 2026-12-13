@@ -1,0 +1,97 @@
+#!/usr/bin/env python3
+"""Zone Z0 checks of skadios-modules (SKADI-DIST-001, ADR-012 §3, §10):
+workflows are JSON (YAML 1.2 subset); every action is pinned to a commit and
+on the allowlist; read-only permissions; no pull_request_target; no secrets;
+no event data expanded into a shell; ci/sdk.json well-formed.
+  python3 ci/lint.py [repo-dir]
+"""
+import json
+from pathlib import Path
+import re
+import sys
+
+ALLOWED_ACTIONS = {"actions/checkout", "actions/upload-artifact"}
+TRIGGERS = {"push", "workflow_dispatch", "schedule", "pull_request"}
+
+
+def load(path):
+    text = "".join(line for line in Path(path).read_text().splitlines(True)
+                   if not line.lstrip().startswith("#"))
+    return json.loads(text)
+
+
+def strings(value):
+    if isinstance(value, dict):
+        for k, v in value.items():
+            yield from strings(k)
+            yield from strings(v)
+    elif isinstance(value, list):
+        for v in value:
+            yield from strings(v)
+    elif isinstance(value, str):
+        yield value
+
+
+def check_workflow(path):
+    problems = []
+    doc = load(path)
+    on = doc.get("on", {})
+    unknown = set(on) - TRIGGERS
+    if unknown:
+        problems.append(f"triggers not allowed: {sorted(unknown)}")
+    if doc.get("permissions") != {"contents": "read"}:
+        problems.append("top-level permissions must be exactly contents: read")
+    for name, job in doc.get("jobs", {}).items():
+        if "permissions" in job and job["permissions"] != {"contents": "read"}:
+            problems.append(f"{name}: job permissions widened")
+        if "pull_request" in on and set(on) != {"pull_request"}:
+            problems.append("pull_request workflows run nothing else (Z0)")
+        for step in job.get("steps", []):
+            uses = step.get("uses")
+            if uses:
+                match = re.fullmatch(r"([\w.-]+/[\w.-]+)@([0-9a-f]{40})", uses)
+                if not match:
+                    problems.append(f"{name}: action not pinned to a commit: {uses}")
+                elif match[1] not in ALLOWED_ACTIONS:
+                    problems.append(f"{name}: action not allowed: {match[1]}")
+                if match and match[1] == "actions/upload-artifact" and not re.fullmatch(
+                        r"\$\{\{ runner\.temp \}\}/(digests|evidence)",
+                        str(step.get("with", {}).get("path", ""))):
+                    # Public artifacts: digests and runner evidence only, never
+                    # module content (licence audit, ADR-012).
+                    problems.append(f"{name}: upload of something other than digests/evidence")
+                if match and match[1] == "actions/checkout" and \
+                        step.get("with", {}).get("persist-credentials") is not False:
+                    problems.append(f"{name}: checkout must not persist credentials")
+            run = step.get("run", "")
+            if "${{" in run:
+                problems.append(f"{name}: expression expanded into a shell: {step.get('name')}")
+    for text in strings(doc):
+        if re.search(r"\bsecrets\.|GITHUB_TOKEN|ACTIONS_RUNTIME_TOKEN", text):
+            problems.append(f"secret referenced: {text[:60]}")
+        if "actions/cache" in text:
+            problems.append("caches are not used")
+    return problems
+
+
+def main():
+    repo = Path(sys.argv[1] if len(sys.argv) > 1 else ".")
+    problems = []
+    for path in sorted((repo / ".github/workflows").glob("*")):
+        problems += [f"{path.name}: {p}" for p in check_workflow(path)]
+    pin = json.loads((repo / "ci/sdk.json").read_text())
+    if set(pin) != {"version", "url", "sha256"} or not re.fullmatch(r"sdk-[1-9][0-9]*",
+                                                                  pin["version"]):
+        problems.append("ci/sdk.json: version, url, sha256")
+    if not (pin["sha256"] == "UNPUBLISHED" or re.fullmatch(r"[0-9a-f]{64}", pin["sha256"])):
+        problems.append("ci/sdk.json: sha256")
+    for p in problems:
+        print(f"LINT_FAIL {p}")
+    if problems:
+        return 1
+    print("LINT_OK")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

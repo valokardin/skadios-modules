@@ -1,0 +1,93 @@
+# SKADI-DIST-001 (ADR-012). Written as JSON, which is YAML: checked by ci/lint.py.
+{
+  "name": "build-candidates",
+  "on": {
+    "push": {
+      "branches": [
+        "main",
+        "ci/*"
+      ]
+    },
+    "workflow_dispatch": {},
+    "schedule": [
+      {
+        "cron": "17 3 * * 1"
+      }
+    ]
+  },
+  "permissions": {
+    "contents": "read"
+  },
+  "concurrency": {
+    "group": "build-candidates",
+    "cancel-in-progress": false
+  },
+  "jobs": {
+    "build": {
+      "runs-on": "ubuntu-24.04",
+      "timeout-minutes": 300,
+      "env": {
+        "R": "${{ runner.temp }}/r",
+        "LC_ALL": "C"
+      },
+      "steps": [
+        {
+          "name": "checkout",
+          "uses": "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "with": {
+            "persist-credentials": false
+          }
+        },
+        {
+          "name": "free disk space (preinstalled SDKs the build does not use)",
+          "run": "set -eux\ndf -h /\nsudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache /usr/local/share/boost /usr/share/swift\ndf -h /"
+        },
+        {
+          "name": "isolation: user namespaces, subordinate IDs",
+          "run": "set -eux\nsudo apt-get update -q\nsudo apt-get install -y -q --no-install-recommends uidmap zstd\nsudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0\nfor f in /etc/subuid /etc/subgid; do\n  grep -q \"^$(id -un):\" \"$f\" || echo \"$(id -un):100000:65536\" | sudo tee -a \"$f\"\ndone\nmkdir -p \"$RUNNER_TEMP/evidence\"\npython3 ci/runner-check.py \"$RUNNER_TEMP/evidence/runner.json\""
+        },
+        {
+          "name": "Build SDK (pinned SHA-256)",
+          "run": "set -eu\npython3 ci/fetch-sdk.py ci/sdk.json \"$RUNNER_TEMP/sdk\""
+        },
+        {
+          "name": "module-builder root (archlinux-bootstrap of the snapshot)",
+          "run": "set -eu\nmkdir -p \"$R/scratch\"\ntouch \"$R/.skadios-build-ssd\"\npython3 \"$RUNNER_TEMP/sdk/sdk/scripts/dist/skadi_module.py\" bootstrap --root \"$R\" --via-archlinux-bootstrap | tee \"$RUNNER_TEMP/evidence/builder.txt\""
+        },
+        {
+          "name": "build candidates (unsigned; no UKI in CI)",
+          "run": "set -eu\npython3 \"$RUNNER_TEMP/sdk/sdk/scripts/dist/skadi_module.py\" build --root \"$R\" --out \"$RUNNER_TEMP/out\" --sets minimal,graphics,gaming | tee \"$RUNNER_TEMP/evidence/build.txt\""
+        },
+        {
+          "name": "PRE: verify candidates (builder tools)",
+          "run": "set -eu\npython3 \"$RUNNER_TEMP/sdk/sdk/scripts/dist/skadi_module.py\" verify \"$RUNNER_TEMP/out\" --root \"$R\""
+        },
+        {
+          "name": "digests only (no module content leaves the runner)",
+          "run": "set -eu\npython3 \"$RUNNER_TEMP/sdk/sdk/scripts/dist/skadi_module.py\" digests \"$RUNNER_TEMP/out\" --dest \"$RUNNER_TEMP/digests\"\nfind \"$RUNNER_TEMP/digests\" -type f | sort\ndu -sh \"$RUNNER_TEMP/digests\""
+        },
+        {
+          "name": "upload digests",
+          "uses": "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+          "with": {
+            "name": "candidate-digests-${{ github.sha }}",
+            "path": "${{ runner.temp }}/digests",
+            "retention-days": 14,
+            "if-no-files-found": "error"
+          }
+        },
+        {
+          "name": "upload runner evidence",
+          "if": "always()",
+          "uses": "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+          "with": {
+            "name": "runner-evidence-${{ github.sha }}",
+            "path": "${{ runner.temp }}/evidence",
+            "retention-days": 14,
+            "if-no-files-found": "warn"
+          }
+        }
+      ]
+    }
+  }
+}

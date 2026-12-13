@@ -1,0 +1,29 @@
+# SKADI-DIST-001 (ADR-012). Written as JSON, which is YAML: checked by ci/lint.py.
+{
+  "name": "lint",
+  "on": {
+    "pull_request": {}
+  },
+  "permissions": {
+    "contents": "read"
+  },
+  "jobs": {
+    "lint": {
+      "runs-on": "ubuntu-24.04",
+      "timeout-minutes": 10,
+      "steps": [
+        {
+          "name": "checkout",
+          "uses": "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "with": {
+            "persist-credentials": false
+          }
+        },
+        {
+          "name": "lint",
+          "run": "python3 ci/lint.py"
+        }
+      ]
+    }
+  }
+}
