@@ -2,7 +2,9 @@
 """Zone Z0 checks of skadios-modules (SKADI-DIST-001, ADR-012 §3, §10):
 workflows are JSON (YAML 1.2 subset); every action is pinned to a commit and
 on the allowlist; read-only permissions; no pull_request_target; no secrets;
-no event data expanded into a shell; ci/sdk.json well-formed.
+no event data expanded into a shell; ci/sdk.json well-formed; matrix jobs
+take their matrix from the plan job (the SDK's module registry, never a list
+written here), run with fail-fast false and a max-parallel limit.
   python3 ci/lint.py [repo-dir]
 """
 import json
@@ -10,7 +12,7 @@ from pathlib import Path
 import re
 import sys
 
-ALLOWED_ACTIONS = {"actions/checkout", "actions/upload-artifact"}
+ALLOWED_ACTIONS = {"actions/checkout", "actions/upload-artifact", "actions/download-artifact"}
 TRIGGERS = {"push", "workflow_dispatch", "schedule", "pull_request"}
 
 
@@ -42,6 +44,16 @@ def check_workflow(path):
     if doc.get("permissions") != {"contents": "read"}:
         problems.append("top-level permissions must be exactly contents: read")
     for name, job in doc.get("jobs", {}).items():
+        if "self-hosted" in json.dumps(job.get("runs-on", "")):
+            problems.append(f"{name}: self-hosted runner")
+        strategy = job.get("strategy")
+        if strategy is not None:
+            if strategy.get("fail-fast") is not False:
+                problems.append(f"{name}: matrix needs fail-fast: false")
+            if "max-parallel" not in strategy:
+                problems.append(f"{name}: matrix needs max-parallel")
+            if strategy.get("matrix") != "${{ fromJSON(needs.plan.outputs.matrix) }}":
+                problems.append(f"{name}: the matrix must come from the plan job (registry)")
         if "permissions" in job and job["permissions"] != {"contents": "read"}:
             problems.append(f"{name}: job permissions widened")
         if "pull_request" in on and set(on) != {"pull_request"}:
@@ -60,6 +72,10 @@ def check_workflow(path):
                     # Public artifacts: digests and runner evidence only, never
                     # module content (licence audit, ADR-012).
                     problems.append(f"{name}: upload of something other than digests/evidence")
+                if match and match[1] == "actions/download-artifact" and not re.fullmatch(
+                        r"\$\{\{ runner\.temp \}\}/(parts|evidence)",
+                        str(step.get("with", {}).get("path", ""))):
+                    problems.append(f"{name}: download outside parts/evidence")
                 if match and match[1] == "actions/checkout" and \
                         step.get("with", {}).get("persist-credentials") is not False:
                     problems.append(f"{name}: checkout must not persist credentials")

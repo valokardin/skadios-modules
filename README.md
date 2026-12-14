@@ -30,55 +30,76 @@ set passes an ELF audit before it is built: SONAMEs, versioned symbols,
 ## How a candidate is built
 
 ```
-ci/sdk.json ──► Build SDK (SHA-256 pinned) ──► module-builder root
-                                                (pinned archlinux-bootstrap
-                                                 + module-builder lock)
-           ──► skadi_module.py build ──► verify ──► digests ──► artifact
+plan:       ci/sdk.json ──► Build SDK (SHA-256 pinned) ──► ci/matrix.py
+                                    (module registry of the SDK's set locks)
+build × N:  one runner per job ──► module-builder root ──► skadi_module.py build
+            ──► verify ──► digests ──► ci/parts.py fragment ──► part artifact
+aggregate:  all parts ──► ci/parts.py aggregate ──► candidates.json (digests)
 ```
 
-1. **Build SDK.** `ci/fetch-sdk.py` downloads the archive named in
-   `ci/sdk.json`. It refuses any archive whose SHA-256 differs from the pin.
-   The SDK's own `skadi_module.py unpack` then checks every file against
-   `SDK-MANIFEST.json`.
-2. **Build environment.** The SDK pins an `archlinux-bootstrap` image by
-   SHA-256, from the same month as the package snapshot. Inside it, the
-   *module-builder* lock installs every tool that shapes output bytes:
-   erofs-utils, cryptsetup, kmod, zstd, python and the Rust toolchain.
-   Everything runs rootless, in user namespaces with subordinate IDs.
+1. **Plan.** `ci/fetch-sdk.py` downloads the archive named in `ci/sdk.json`
+   and refuses any archive whose SHA-256 differs from the pin; the SDK's own
+   `skadi_module.py unpack` checks every file against `SDK-MANIFEST.json`.
+   `ci/matrix.py` reads the module registry from the SDK: the `module` of
+   every package in each set lock. Nothing is listed in the workflow.
+2. **Matrix.** One GitHub-hosted runner per job, `fail-fast: false`,
+   `max-parallel` (input, default 6):
+   - one job per module (`minimal:base`, `graphics:graphics.mesa`,
+     `gaming:kernel`, …): the module is composed with the modules it
+     requires (`compose --modules`), exactly as in the whole set, and only
+     its own digests are kept;
+   - one job per set (`minimal:*`, …): the whole set composed, with the
+     unchanged ELF audit and compatibility checks of the set.
+3. **Build environment** (every job). The SDK pins an `archlinux-bootstrap`
+   image by SHA-256, from the same month as the package snapshot. Inside
+   it, the *module-builder* lock installs every tool that shapes output
+   bytes: erofs-utils, cryptsetup, kmod, zstd, python, the Rust toolchain.
+   Everything runs rootless, in user namespaces with subordinate IDs;
    `ci/runner-check.py` records first that the runner provides them.
-3. **Build.** `skadi_module.py build --sets minimal,graphics,gaming`
-   performs these steps for every module:
-   - install the locked packages;
-   - inventory them;
-   - compose the EROFS image;
-   - compute its dm-verity tree;
-   - write an **unsigned** descriptor body.
-4. **PRE check.** `skadi_module.py verify` recomputes every digest and root
-   hash with the builder's tools.
-5. **Artifact.** `skadi_module.py digests` keeps only `candidates.json` and
-   the unsigned descriptor bodies. **No module content leaves the runner**:
-   no images, kernel or boot images. `ci/lint.py` enforces this.
+   Every job uses the same SDK, snapshot locks and module-builder lock.
+4. **Build, PRE check, part.** `skadi_module.py build` installs the locked
+   packages, inventories them, composes the EROFS images, computes their
+   dm-verity trees and writes **unsigned** descriptor bodies;
+   `skadi_module.py verify` recomputes every digest and root hash;
+   `skadi_module.py digests` and `ci/parts.py fragment` keep only digests.
+   `ci/measure.py` records free space before the build, peak disk use,
+   package cache size, the size of what was built and the duration.
+5. **Aggregate.** `ci/parts.py aggregate` checks that every expected part
+   exists exactly once, that all parts come from one SDK, one source commit,
+   one module-builder and the SDK's set locks, and that every module built
+   by its own job equals the same module of its set's whole composition,
+   field by field and descriptor body byte for byte. It then writes the
+   canonical `candidates.json`. A selective build (`modules` input) writes
+   `PARTIAL.json` and no `candidates.json`: it is never a release candidate.
+
+**No module content leaves a runner**: no images, kernel or boot images,
+only digests, unsigned descriptor bodies and runner evidence.
 
 The workflows:
 
 - `.github/workflows/build.yml` runs on push to `main` or a `ci/*` branch,
-  manually, and
-  weekly. Its permissions are `contents: read`; it uses no secrets and no
-  caches.
+  weekly, and manually (`workflow_dispatch`, available only once the
+  workflow is on the default branch; the inputs select modules and the
+  parallelism). Its permissions are `contents: read`; it uses no secrets
+  and no caches.
 - `.github/workflows/pr.yml` runs on pull requests and does nothing but
   `ci/lint.py`.
 
 Third-party actions are pinned to commits:
 - `actions/checkout` v7.0.1;
-- `actions/upload-artifact` v7.0.2.
+- `actions/upload-artifact` v7.0.2;
+- `actions/download-artifact` v7.0.0.
 
 `ci/lint.py` rejects workflows that break these rules:
 - an action not pinned to a commit, or not on the allowlist;
-- `pull_request_target`;
+- `pull_request_target`, self-hosted runners;
 - widened permissions;
 - secrets, or tokens left in the checkout;
 - expressions expanded into a shell;
-- uploads other than the digests and the runner evidence.
+- uploads other than digests and runner evidence, downloads other than
+  parts and evidence;
+- a matrix not taken from the plan job, without `fail-fast: false` or
+  without `max-parallel`.
 
 ## Trust model
 
@@ -125,6 +146,9 @@ metadata. None exist yet.
 ci/sdk.json                   Build SDK pin: version, URL, SHA-256
 ci/fetch-sdk.py               download and verify the SDK
 ci/runner-check.py            evidence of the runner's isolation primitives
+ci/matrix.py                  build matrix from the SDK's module registry
+ci/measure.py                 resources of one job; summary of all jobs
+ci/parts.py                   per-job digests part; aggregation into candidates
 ci/lint.py                    workflow policy checks
 ```
 
