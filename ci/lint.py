@@ -34,6 +34,43 @@ def strings(value):
         yield value
 
 
+# Contexts GitHub accepts at job level (docs: "Contexts", context
+# availability). A wrong one makes the whole workflow invalid at push time,
+# before any job runs (`runner.temp` in jobs.<id>.env did).
+JOB_CONTEXTS = {"github", "needs", "strategy", "matrix", "inputs", "vars"}
+JOB_KEYS = ("env", "strategy", "runs-on", "concurrency", "name", "timeout-minutes",
+            "continue-on-error", "if")
+EXPRESSION = re.compile(r"\$\{\{(.*?)\}\}")
+NAMED = re.compile(r"(?<![\w.'])([A-Za-z_][\w-]*)(?=\s*(\(|\.|\[|\s|$|\)|\|\||&&|==|!=|,))")
+LITERALS = {"true", "false", "null"}
+
+
+def named_values(text):
+    """The context names an expression uses (functions and literals left out)."""
+    found = set()
+    for expr in EXPRESSION.findall(text):
+        expr = re.sub(r"'[^']*'", "''", expr)
+        for m in NAMED.finditer(expr):
+            if m.group(2) != "(" and m.group(1) not in LITERALS:
+                found.add(m.group(1))
+    return found
+
+
+def job_context_problems(name, job):
+    problems = []
+    for key in JOB_KEYS:
+        if key not in job:
+            continue
+        text = job[key] if isinstance(job[key], str) else json.dumps(job[key])
+        if key == "if" and "${{" not in text:
+            text = "${{ " + text + " }}"
+        bad = named_values(text) - JOB_CONTEXTS
+        if bad:
+            problems.append(f"{name}: {key} uses contexts not available at job level: "
+                            f"{sorted(bad)}")
+    return problems
+
+
 def check_workflow(path):
     problems = []
     doc = load(path)
@@ -44,6 +81,7 @@ def check_workflow(path):
     if doc.get("permissions") != {"contents": "read"}:
         problems.append("top-level permissions must be exactly contents: read")
     for name, job in doc.get("jobs", {}).items():
+        problems += job_context_problems(name, job)
         if "self-hosted" in json.dumps(job.get("runs-on", "")):
             problems.append(f"{name}: self-hosted runner")
         strategy = job.get("strategy")
