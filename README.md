@@ -102,11 +102,14 @@ metadata. None exist yet.
 
 ## Licensing
 
-- This repository: MIT (`LICENSE`).
+- This repository: MIT (`LICENSE`, Copyright (c) 2026 ValoKarDin).
 - The Build SDK carries its own licence notices in `LICENSES/`:
-  - SkadiOS build tools: MIT;
+  - SkadiOS's own material (its build tools and the SkadiOS code of its
+    binaries): MIT, Copyright (c) 2026 ValoKarDin, scope stated in
+    `LICENSES/LICENSE`;
   - Rust crates linked into its binaries, each with its licence files;
-  - the Rust standard library.
+  - the Rust standard library;
+  - musl libc, linked into the static boot binaries.
 - Module contents keep the licences of their Arch packages. A module is
   published only after every package licence in it has been reviewed.
   GPL-family sources are published next to the release that contains the
