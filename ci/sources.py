@@ -150,10 +150,16 @@ def download(url, dest):
     raise last
 
 
-def archive_digest(repo, ref, algorithm):
-    """makepkg's checksum of a git source: that of `git archive`."""
+def is_archive(repo, ref, check):
+    """makepkg's checksum of a git source is that of `git archive`; in some
+    recipes (Qt) the archive was made without the tree's .gitattributes."""
+    return any(archive_digest(repo, ref, check[0], extra) == check[1]
+               for extra in ([], ["--worktree-attributes"]))
+
+
+def archive_digest(repo, ref, algorithm, extra=()):
     digest = hashlib.new(algorithm)
-    with subprocess.Popen(["git", "-C", str(repo), "-c", "core.abbrev=no", "archive",
+    with subprocess.Popen(["git", "-C", str(repo), "-c", "core.abbrev=no", "archive", *extra,
                            "--format", "tar", ref], stdout=subprocess.PIPE) as process:
         for block in iter(lambda: process.stdout.read(1 << 20), b""):
             digest.update(block)
@@ -254,7 +260,9 @@ def crates(locks, dest):
 
 def zstd_archive(repo, ref, prefix, dest):
     with open(dest, "wb") as out:
-        producer = subprocess.Popen(["git", "-C", str(repo), "archive", "--format", "tar",
+        # Every file of the commit: without the tree's export-ignore.
+        producer = subprocess.Popen(["git", "-C", str(repo), "archive",
+                                     "--worktree-attributes", "--format", "tar",
                                      f"--prefix={prefix}/", ref], stdout=subprocess.PIPE)
         subprocess.run(["zstd", "-q", "-12", "-T0", "--long=27"], stdin=producer.stdout,
                        stdout=out, check=True)
@@ -276,10 +284,10 @@ def git_source(url, fragment, sums, index, parts, work, repos, label):
         check = expected(sums, index)
     repo = work / f"git{count}"
     ref = fetch_git(url, fragment, repo)
-    if check and archive_digest(repo, ref, check[0]) != check[1]:
+    if check and not is_archive(repo, ref, check):
         # export-subst (git describe) needs the history.
         ref = fetch_git(url, fragment, repo, full=True)
-        if archive_digest(repo, ref, check[0]) != check[1]:
+        if not is_archive(repo, ref, check):
             raise SourceError(f"{url}#{fragment}: differs from the recipe's {check[0]}")
     repos.append((repo, ref))
     name = f"{label or repository_name(url)}.tar.zst"
