@@ -22,6 +22,8 @@ that the release holds every archive and uploads SOURCES.json, the list of
 all packages with their licences, archives and SHA-256.
 """
 import argparse
+import bz2
+import gzip
 import hashlib
 import json
 import os
@@ -33,6 +35,7 @@ import sys
 import tarfile
 import time
 import tomllib
+import urllib.parse
 import urllib.request
 
 SCHEMA = "skadi.sources-list/1"
@@ -47,6 +50,22 @@ HASHES = {"sha256sums": "sha256", "sha512sums": "sha512", "b2sums": "blake2b",
 # Mozilla's Mercurial server gives no archives to scripts; the same tag is
 # released as a file.
 NSS = "hg+https://hg.mozilla.org/projects/nss"
+
+
+# Where the server a recipe names is gone, refuses runners or answers with an
+# error. What comes from here is checked like the original (checksum, commit
+# or tag); MOVED_UNCHECKED: archives whose bytes the new home does not repeat.
+MOVED = {
+    "https://gmplib.org/download/gmp/": "https://ftp.gnu.org/gnu/gmp/",
+    "https://git.gnu.org.ua/": "git://git.gnu.org.ua/",
+    "https://git.0pointer.net/clone/libcanberra.git": "https://github.com/Distrotech/libcanberra",
+}
+MOVED_UNCHECKED = {
+    "https://pagure.io/newt/archive/r0-52-25/newt-r0-52-25.tar.gz":
+        "https://github.com/mlichvar/newt/archive/r0-52-25/newt-r0-52-25.tar.gz",
+}
+# Arch's own source package of a base, for some licences: recipe and sources.
+ARCH_SOURCES = "https://sources.archlinux.org/sources/packages"
 
 
 class SourceError(Exception):
@@ -150,11 +169,24 @@ def download(url, dest):
     raise last
 
 
+def moved(url):
+    return next((new + url[len(old):] for old, new in MOVED.items() if url.startswith(old)), url)
+
+
 def is_archive(repo, ref, check):
-    """makepkg's checksum of a git source is that of `git archive`; in some
-    recipes (Qt) the archive was made without the tree's .gitattributes."""
-    return any(archive_digest(repo, ref, check[0], extra) == check[1]
-               for extra in ([], ["--worktree-attributes"]))
+    """makepkg's checksum of a git source is that of `git archive`. Which of
+    the tree's .gitattributes counted depended on the packager's git: all,
+    none, or all but the export ones."""
+    attributes = repo / "info/attributes"
+    attributes.parent.mkdir(exist_ok=True)
+    for text, extra in (("", []), ("", ["--worktree-attributes"]), ("* -export-ignore\n", []),
+                        ("* -export-ignore -export-subst\n", []), ("* -export-subst\n", [])):
+        attributes.write_text(text)
+        found = archive_digest(repo, ref, check[0], extra) == check[1]
+        attributes.unlink()
+        if found:
+            return True
+    return False
 
 
 def archive_digest(repo, ref, algorithm, extra=()):
@@ -283,6 +315,9 @@ def git_source(url, fragment, sums, index, parts, work, repos, label):
     else:
         check = expected(sums, index)
     repo = work / f"git{count}"
+    listed, url = url, moved(url)
+    if re.fullmatch(r"tag=[0-9a-f]{40}", fragment):
+        fragment = fragment.replace("tag=", "commit=")  # jack2
     ref = fetch_git(url, fragment, repo)
     if check and not is_archive(repo, ref, check):
         # export-subst (git describe) needs the history.
@@ -294,9 +329,36 @@ def git_source(url, fragment, sums, index, parts, work, repos, label):
     if (parts / name).exists():
         name = f"{count}-{name}"
     zstd_archive(repo, ref, name.removesuffix(".tar.zst"), parts / name)
-    return {"url": url, "file": name, fragment.split("=")[0]: ref,
+    return {"url": listed, "from": url, "file": name, fragment.split("=")[0]: ref,
             "commit": git(repo, "rev-parse", f"{ref}^{{commit}}").strip(),
             "checked": check[0] if check else "submodule commit"}
+
+
+def recompressed(path):
+    """GitLab may answer a .tar.bz2 with gzip: make it bzip2 again."""
+    if path.suffix != ".bz2" or path.read_bytes()[:2] != b"\x1f\x8b":
+        return False
+    path.write_bytes(bz2.compress(gzip.decompress(path.read_bytes()), 9))
+    return True
+
+
+def collect_arch(package, out, work):
+    """Arch's own source package (makepkg --allsource) of this version."""
+    name = f"{package['base']}-{package['version']}.src.tar.gz"
+    work.mkdir(parents=True)
+    download(f"{ARCH_SOURCES}/{urllib.parse.quote(name)}", work / name)
+    with tarfile.open(work / name) as tar:
+        if f"{package['base']}/PKGBUILD" not in tar.getnames():
+            raise SourceError(f"{name}: no PKGBUILD")
+    out.mkdir(parents=True, exist_ok=True)
+    base = asset_name(package).removesuffix(".src.tar")
+    record = {"schema": "skadi.source/1", **package,
+              "sources": [{"url": f"{ARCH_SOURCES}/{name}", "file": name, "checked": "https only",
+                           "sha256": digest_of(work / name, "sha256")}]}
+    (work / "SOURCE.json").write_text(json.dumps(record, indent=1, sort_keys=True) + "\n")
+    with tarfile.open(out / asset_name(package), "w", format=tarfile.PAX_FORMAT) as tar:
+        for file in ("SOURCE.json", name):
+            tar.add(work / file, f"{base}/{file}")
 
 
 def collect(package, recipes, out, work):
@@ -339,10 +401,14 @@ def collect(package, recipes, out, work):
                 raise SourceError(f"{url}: no checksum")
             if "/" in file or (parts / file).exists():
                 raise SourceError(f"{file}: name")
-            download(url, parts / file)
-            if digest_of(parts / file, check[0]) != check[1]:
+            origin = MOVED_UNCHECKED.get(url, moved(url))
+            download(origin, parts / file)
+            if url in MOVED_UNCHECKED:
+                check = ("tag at the project's new home",)
+            elif digest_of(parts / file, check[0]) != check[1] and not (
+                    recompressed(parts / file) and digest_of(parts / file, check[0]) == check[1]):
                 raise SourceError(f"{url}: differs from the recipe's {check[0]}")
-            records.append({"url": url, "file": file, "checked": check[0],
+            records.append({"url": url, "from": origin, "file": file, "checked": check[0],
                             "sha256": digest_of(parts / file, "sha256")})
         else:
             raise SourceError(f"{url}: scheme")
@@ -376,21 +442,54 @@ def collect(package, recipes, out, work):
         target.unlink()
 
 
+def public_assets(release):
+    """Names of the release's archives, read without a token (empty outside
+    a runner): a rerun collects only what is missing."""
+    repo, names = os.environ.get("GITHUB_REPOSITORY"), set()
+    if not repo:
+        return names
+    page = 1
+    base = f"https://api.github.com/repos/{repo}/releases"
+    with urllib.request.urlopen(f"{base}/tags/{release}", timeout=60) as response:
+        number = json.load(response)["id"]
+    while True:
+        with urllib.request.urlopen(f"{base}/{number}/assets?per_page=100&page={page}",
+                                    timeout=60) as response:
+            found = json.load(response)
+        names |= {a["name"] for a in found}
+        if len(found) < 100:
+            return names
+        page += 1
+
+
 def cmd_collect(doc, args):
     index, count = map(int, args.shard.split("/"))
     failed = []
+    try:
+        present = public_assets(doc["release"])
+    except OSError as error:  # the anonymous rate limit: collect everything
+        print(f"SOURCES_NOTE the release cannot be read: {error}")
+        present = set()
     for package in doc["bases"][index::count]:
+        if {asset_name(package), asset_name(package) + ".part1"} & present:
+            continue
         if args.only and package["base"] not in args.only:
             continue
         work = args.dir / "work"
         shutil.rmtree(work, ignore_errors=True)
+        errors = (SourceError, OSError, subprocess.CalledProcessError, ValueError, KeyError)
         try:
             collect(package, args.list.parent / "recipes", args.dir / "out", work)
             print(f"SOURCE_OK {asset_name(package)}", flush=True)
-        except (SourceError, OSError, subprocess.CalledProcessError, ValueError,
-                KeyError) as error:
-            failed.append(package["base"])
-            print(f"SOURCE_FAIL {package['base']} {package['version']}: {error}", flush=True)
+        except errors as error:
+            try:
+                shutil.rmtree(work, ignore_errors=True)
+                collect_arch(package, args.dir / "out", work)
+                print(f"SOURCE_OK {asset_name(package)} (Arch's source package: {error})",
+                      flush=True)
+            except errors:
+                failed.append(package["base"])
+                print(f"SOURCE_FAIL {package['base']} {package['version']}: {error}", flush=True)
     shutil.rmtree(args.dir / "work", ignore_errors=True)
     if failed:
         (args.dir / "failed.txt").write_text("\n".join(failed) + "\n")

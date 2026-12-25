@@ -24,7 +24,7 @@ TOKEN = "${{ github.token }}"
 # ADR-019 §3.1: corresponding source, collected from upstream by ci/sources.py.
 # The job that downloads holds the token only in its upload step.
 SOURCES = "sources.yml"
-SOURCES_ON = {"push": {"branches": ["release"], "paths": ["release/sources.json"]}}
+SOURCES_ON = {"push": {"branches": ["release"], "paths": ["release/sources.json", "ci/sources.py"]}}
 
 
 def sources_problems(doc):

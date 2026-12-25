@@ -9,7 +9,8 @@
         "release"
       ],
       "paths": [
-        "release/sources.json"
+        "release/sources.json",
+        "ci/sources.py"
       ]
     }
   },
