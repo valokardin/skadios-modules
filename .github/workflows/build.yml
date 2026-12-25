@@ -112,6 +112,10 @@
           "run": "set -euo pipefail\nR=\"$RUNNER_TEMP/r\"\nmkdir -p \"$R/scratch\"\ntouch \"$R/.skadios-build-ssd\"\npython3 \"$RUNNER_TEMP/sdk/sdk\"/scripts/dist/skadi_module.py bootstrap --root \"$R\" --via-archlinux-bootstrap | tee \"$RUNNER_TEMP/evidence/builder.txt\""
         },
         {
+          "name": "Gamescope (pinned source and output SHA-256)",
+          "run": "set -euo pipefail\nR=\"$RUNNER_TEMP/r\"\nS=\"$RUNNER_TEMP/sdk/sdk\"\n# The sets with Steam's session: Gamescope from its pinned source. An SDK\n# before SKADI-GAMING-002 has no recipe.\ncase \"$SET\" in gaming|desktop) ;; *) exit 0 ;; esac\n[ -f \"$S/build/arch/gamescope/recipe.toml\" ] || exit 0\npython3 \"$S/build/skadi_gamescope.py\" fetch --root \"$R\"\npython3 \"$S/build/skadi_gamescope.py\" build --root \"$R\" | tee \"$RUNNER_TEMP/evidence/gamescope.txt\""
+        },
+        {
           "name": "build (unsigned; one module with its dependency closure, or a whole set)",
           "run": "set -euo pipefail\nR=\"$RUNNER_TEMP/r\"\nif [ \"$MODULE\" = \"*\" ]; then only=; else only=\"--modules=$MODULE\"; fi\npython3 ci/measure.py --root \"$R\" --out \"$RUNNER_TEMP/out\" --key \"$KEY\" --evidence \"$RUNNER_TEMP/evidence/resources.json\" -- python3 \"$RUNNER_TEMP/sdk/sdk\"/scripts/dist/skadi_module.py build --root \"$R\" --out \"$RUNNER_TEMP/out\" --sets \"$SET\" $only | tee \"$RUNNER_TEMP/evidence/build.txt\""
         },
@@ -120,7 +124,7 @@
           "run": "set -euo pipefail\nR=\"$RUNNER_TEMP/r\"\npython3 \"$RUNNER_TEMP/sdk/sdk\"/scripts/dist/skadi_module.py verify \"$RUNNER_TEMP/out\" --root \"$R\""
         },
         {
-          "name": "digests only, reduced to this job's part (no module content leaves the runner)",
+          "name": "digests, reduced to this job's part",
           "run": "set -euo pipefail\n# an empty directory (older SDKs made none for a kernel-only output)\nmkdir -p \"$RUNNER_TEMP/job-digests\"\npython3 \"$RUNNER_TEMP/sdk/sdk\"/scripts/dist/skadi_module.py digests \"$RUNNER_TEMP/out\" --dest \"$RUNNER_TEMP/job-digests\"\npython3 ci/parts.py fragment \"$RUNNER_TEMP/sdk/sdk\" \"$RUNNER_TEMP/job-digests\" --key \"$KEY\" --dest \"$RUNNER_TEMP/digests\"\nfind \"$RUNNER_TEMP/digests\" -type f | sort"
         },
         {
@@ -131,6 +135,23 @@
             "path": "${{ runner.temp }}/digests",
             "retention-days": 14,
             "if-no-files-found": "error"
+          }
+        },
+        {
+          "name": "image, only of a module in ci/publish.json (ADR-019)",
+          "if": "${{ matrix.kind == 'module' }}",
+          "run": "set -euo pipefail\npython3 ci/image.py \"$RUNNER_TEMP/out\" --key \"$KEY\" --dest \"$RUNNER_TEMP/image\""
+        },
+        {
+          "name": "upload image",
+          "if": "${{ matrix.kind == 'module' }}",
+          "uses": "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+          "with": {
+            "name": "image-${{ matrix.slug }}",
+            "path": "${{ runner.temp }}/image",
+            "retention-days": 14,
+            "compression-level": 0,
+            "if-no-files-found": "ignore"
           }
         },
         {

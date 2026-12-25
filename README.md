@@ -72,8 +72,9 @@ aggregate:  all parts ──► ci/parts.py aggregate ──► candidates.json 
    canonical `candidates.json`. A selective build (`modules` input) writes
    `PARTIAL.json` and no `candidates.json`: it is never a release candidate.
 
-**No module content leaves a runner**: no images, kernel or boot images,
-only digests, unsigned descriptor bodies and runner evidence.
+A runner gives away digests, unsigned descriptor bodies, runner evidence and
+the image of a module listed in `ci/publish.json`, whose licences the owner
+admitted for redistribution. Nothing else leaves it.
 
 The workflows:
 
@@ -82,6 +83,11 @@ The workflows:
   workflow is on the default branch; the inputs select modules and the
   parallelism). Its permissions are `contents: read`; it uses no secrets
   and no caches.
+- `.github/workflows/publish.yml` runs when the owner pushes
+  `release/assets.json` to the branch `release`. It copies the listed files
+  from one build run to the release after checking their SHA-256. It is the
+  only job with `contents: write`, runs in the environment `release` and
+  holds no signing key.
 - `.github/workflows/pr.yml` runs on pull requests and does nothing but
   `ci/lint.py`.
 
@@ -93,10 +99,10 @@ Third-party actions are pinned to commits:
 `ci/lint.py` rejects workflows that break these rules:
 - an action not pinned to a commit, or not on the allowlist;
 - `pull_request_target`, self-hosted runners;
-- widened permissions;
+- widened permissions (except the exact publish job);
 - secrets, or tokens left in the checkout;
 - expressions expanded into a shell;
-- uploads other than digests and runner evidence, downloads other than
+- uploads other than digests, runner evidence and admitted images, downloads other than
   parts and evidence;
 - a matrix not taken from the plan job, without `fail-fast: false` or
   without `max-parallel`.
@@ -104,7 +110,8 @@ Third-party actions are pinned to commits:
 ## Trust model
 
 CI is an **untrusted builder**. It holds no signing key of any kind and no
-secrets. It cannot publish a release or sign an update.
+secrets. It can upload files to a release, but SkadiOS accepts a file only if
+the TUF metadata, signed by the owner offline, names its length and SHA-256.
 
 A digest is admitted to signing only after all of these hold:
 
@@ -115,11 +122,11 @@ A digest is admitted to signing only after all of these hold:
 - the verification suite (SVE) passes on that result;
 - the licence review of every package in the module is complete.
 
-The offline signer receives a list of digests, never CI artifacts.
-Successful CI builds are not release approvals.
+The offline signer works on its own byte-identical build, never on CI
+artifacts. Successful CI builds are not release approvals.
 
-Releases are distributed through immutable GitHub Releases and TUF
-metadata. None exist yet.
+Files: release `targets-1`, named by SHA-256 and never replaced. Metadata:
+GitHub Pages (`metadata/`).
 
 ## Licensing
 
@@ -149,6 +156,9 @@ ci/runner-check.py            evidence of the runner's isolation primitives
 ci/matrix.py                  build matrix from the SDK's module registry
 ci/measure.py                 resources of one job; summary of all jobs
 ci/parts.py                   per-job digests part; aggregation into candidates
+ci/image.py                   image of an admitted module for publication
+ci/publish.json               modules admitted for publication
+ci/publish.py                 upload of the files the owner signed
 ci/lint.py                    workflow policy checks
 ```
 

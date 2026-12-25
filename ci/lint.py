@@ -14,6 +14,26 @@ import sys
 
 ALLOWED_ACTIONS = {"actions/checkout", "actions/upload-artifact", "actions/download-artifact"}
 TRIGGERS = {"push", "workflow_dispatch", "schedule", "pull_request"}
+# ADR-019: the one job that may write (release assets), with these exact
+# bounds: only a push of the owner's list to the branch `release`, in the
+# environment `release`, running nothing but ci/publish.py.
+PUBLISH = "publish.yml"
+PUBLISH_ON = {"push": {"branches": ["release"], "paths": ["release/assets.json"]}}
+PUBLISH_PERMISSIONS = {"actions": "read", "contents": "write"}
+TOKEN = "${{ github.token }}"
+
+
+def publish_problems(doc):
+    jobs = doc.get("jobs", {})
+    if doc.get("on") != PUBLISH_ON or list(jobs) != ["publish"]:
+        return ["publish: only on a push of release/assets.json to `release`, one job"]
+    job, problems = jobs["publish"], []
+    if job.get("environment") != "release" or job.get("permissions") != PUBLISH_PERMISSIONS:
+        problems.append("publish: environment release, contents: write and actions: read")
+    if len(job.get("steps", [])) != 2 or "ci/publish.py release/assets.json" not in \
+            job["steps"][-1].get("run", ""):
+        problems.append("publish: checkout and ci/publish.py only")
+    return problems
 
 
 def load(path):
@@ -75,6 +95,9 @@ def check_workflow(path):
     problems = []
     doc = load(path)
     on = doc.get("on", {})
+    publish = Path(path).name == PUBLISH
+    if publish:
+        problems += publish_problems(doc)
     unknown = set(on) - TRIGGERS
     if unknown:
         problems.append(f"triggers not allowed: {sorted(unknown)}")
@@ -92,7 +115,7 @@ def check_workflow(path):
                 problems.append(f"{name}: matrix needs max-parallel")
             if strategy.get("matrix") != "${{ fromJSON(needs.plan.outputs.matrix) }}":
                 problems.append(f"{name}: the matrix must come from the plan job (registry)")
-        if "permissions" in job and job["permissions"] != {"contents": "read"}:
+        if not publish and "permissions" in job and job["permissions"] != {"contents": "read"}:
             problems.append(f"{name}: job permissions widened")
         if "pull_request" in on and set(on) != {"pull_request"}:
             problems.append("pull_request workflows run nothing else (Z0)")
@@ -105,11 +128,11 @@ def check_workflow(path):
                 elif match[1] not in ALLOWED_ACTIONS:
                     problems.append(f"{name}: action not allowed: {match[1]}")
                 if match and match[1] == "actions/upload-artifact" and not re.fullmatch(
-                        r"\$\{\{ runner\.temp \}\}/(digests|evidence)",
+                        r"\$\{\{ runner\.temp \}\}/(digests|evidence|image)",
                         str(step.get("with", {}).get("path", ""))):
-                    # Public artifacts: digests and runner evidence only, never
-                    # module content (licence audit, ADR-012).
-                    problems.append(f"{name}: upload of something other than digests/evidence")
+                    # Public artifacts: digests, runner evidence and the image
+                    # ci/image.py copied for an admitted module (ADR-019).
+                    problems.append(f"{name}: upload of something other than digests/evidence/image")
                 if match and match[1] == "actions/download-artifact" and not re.fullmatch(
                         r"\$\{\{ runner\.temp \}\}/(parts|evidence)",
                         str(step.get("with", {}).get("path", ""))):
@@ -121,6 +144,8 @@ def check_workflow(path):
             if "${{" in run:
                 problems.append(f"{name}: expression expanded into a shell: {step.get('name')}")
     for text in strings(doc):
+        if "github.token" in text and not (publish and text == TOKEN):
+            problems.append("github.token outside the publish job")
         if re.search(r"\bsecrets\.|GITHUB_TOKEN|ACTIONS_RUNTIME_TOKEN", text):
             problems.append(f"secret referenced: {text[:60]}")
         if "actions/cache" in text:
@@ -139,6 +164,9 @@ def main():
         problems.append("ci/sdk.json: version, url, sha256")
     if not (pin["sha256"] == "UNPUBLISHED" or re.fullmatch(r"[0-9a-f]{64}", pin["sha256"])):
         problems.append("ci/sdk.json: sha256")
+    publish = json.loads((repo / "ci/publish.json").read_text())
+    if publish.get("modules") != sorted(set(publish.get("modules", [None]))):
+        problems.append("ci/publish.json: a sorted list of modules")
     for p in problems:
         print(f"LINT_FAIL {p}")
     if problems:

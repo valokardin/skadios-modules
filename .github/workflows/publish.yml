@@ -1,0 +1,49 @@
+# ADR-019: uploads CI-built images the owner signed to the release. Written as
+# JSON, which is YAML: checked by ci/lint.py. Holds no signing key.
+{
+  "name": "publish",
+  "on": {
+    "push": {
+      "branches": [
+        "release"
+      ],
+      "paths": [
+        "release/assets.json"
+      ]
+    }
+  },
+  "permissions": {
+    "contents": "read"
+  },
+  "concurrency": {
+    "group": "publish",
+    "cancel-in-progress": false
+  },
+  "jobs": {
+    "publish": {
+      "runs-on": "ubuntu-24.04",
+      "timeout-minutes": 120,
+      "environment": "release",
+      "permissions": {
+        "actions": "read",
+        "contents": "write"
+      },
+      "steps": [
+        {
+          "name": "checkout",
+          "uses": "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "with": {
+            "persist-credentials": false
+          }
+        },
+        {
+          "name": "upload the files the owner listed",
+          "env": {
+            "GH_TOKEN": "${{ github.token }}"
+          },
+          "run": "set -euo pipefail\npython3 ci/lint.py .\npython3 ci/publish.py release/assets.json \"$RUNNER_TEMP/publish\""
+        }
+      ]
+    }
+  }
+}
