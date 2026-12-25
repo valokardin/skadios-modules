@@ -1,0 +1,382 @@
+{
+ "signatures": [
+  {
+   "keyid": "08aa82cbf82919040e2ec0a4a65c7bfae1c713cb397d3e04a5be8f4a0d75edee",
+   "sig": "6a89ae8378acb9f592576c951d8c2b439014bc936d777e95771c3a6b3957815e503ff1f897458e4686d85f6deaaddac5bcddef0e3cdd4f1336dabf0f434fe609"
+  }
+ ],
+ "signed": {
+  "_type": "targets",
+  "expires": "2027-03-18T16:29:37Z",
+  "spec_version": "1.0.31",
+  "targets": {
+   "module-base-9.12r3.descriptor.json": {
+    "hashes": {
+     "sha256": "f2da3cab7603b271b19a030926ea405dd41247bc4a4f35b831bcd198267dc7fa"
+    },
+    "length": 1512
+   },
+   "module-base-9.12r3.descriptor.sig": {
+    "hashes": {
+     "sha256": "10d20ab70271e84f4b894cc52321306955ac03fcc71afc0fc9834e7b4f59d7e4"
+    },
+    "length": 64
+   },
+   "module-base-9.12r3.erofs": {
+    "hashes": {
+     "sha256": "7332876277f6867db7aca6aa89dcdd1ee88b601b34fc3b053f7d7711f75f966f"
+    },
+    "length": 251326464
+   },
+   "module-base-9.12r3.toml": {
+    "hashes": {
+     "sha256": "967a636d9d89938db17262d9ed7d5333dea859b65d105b0b35ff1344a5d6a5df"
+    },
+    "length": 1071
+   },
+   "module-base-9.12r3.verity": {
+    "hashes": {
+     "sha256": "6797f2af7092718600d6154d48bd4cb7c01ac22bbd82ed856dca892f47593be9"
+    },
+    "length": 1986560
+   },
+   "module-gaming-3.17.0r1.descriptor.json": {
+    "hashes": {
+     "sha256": "565547d1e675a80d0025af7cb0f6d1ac657eec1ecd87f8002b548b063d6e8430"
+    },
+    "length": 1517
+   },
+   "module-gaming-3.17.0r1.descriptor.sig": {
+    "hashes": {
+     "sha256": "307bf541da1c84aac1713d8366973b5dfe3cdef48df98b840219be06ccea7267"
+    },
+    "length": 64
+   },
+   "module-gaming-3.17.0r1.erofs": {
+    "hashes": {
+     "sha256": "980fcd35a6c895f35d1f69b9e6bc3fee1c1f6f39402d2245fc2434499d3970e1"
+    },
+    "length": 715001856
+   },
+   "module-gaming-3.17.0r1.toml": {
+    "hashes": {
+     "sha256": "47fba232fa5ad2c19ebc8905409db91e6fccf4387f854753bb16f0a0bd10a248"
+    },
+    "length": 927
+   },
+   "module-gaming-3.17.0r1.verity": {
+    "hashes": {
+     "sha256": "f4255c2c163a385b6588a57d278e6a35af69a76f78762002468dd46f685382c5"
+    },
+    "length": 5636096
+   },
+   "module-graphics-1.26.0r1.descriptor.json": {
+    "hashes": {
+     "sha256": "29a1c3a07edaaecef91b58a39fb4c7cbdf03f71c73a4aea2a25d58eb3e63421c"
+    },
+    "length": 1521
+   },
+   "module-graphics-1.26.0r1.descriptor.sig": {
+    "hashes": {
+     "sha256": "1639aed193afc51825cf18d0e76a4e945befeee5ea805feb215e788c70ce63df"
+    },
+    "length": 64
+   },
+   "module-graphics-1.26.0r1.erofs": {
+    "hashes": {
+     "sha256": "d6bc690ad4e48dcbf01264bb607242401b6ea743eea5297223b2376ced7eb44c"
+    },
+    "length": 127217664
+   },
+   "module-graphics-1.26.0r1.toml": {
+    "hashes": {
+     "sha256": "f7e70641a00ee039bb9ccf246ce26a1a92dee14493e315e5bc66112e1f96a6ca"
+    },
+    "length": 470
+   },
+   "module-graphics-1.26.0r1.verity": {
+    "hashes": {
+     "sha256": "4decf5b3bb4fbbc0d7431b5b7f53de447b8e3db01efc29108188cacfba572cab"
+    },
+    "length": 1007616
+   },
+   "module-graphics.mesa-26.3.1r1.descriptor.json": {
+    "hashes": {
+     "sha256": "ebfe2a024ae936c76dc2ae0202d81f784f52b3fdb1455c292fde0f9705dd7f6c"
+    },
+    "length": 1524
+   },
+   "module-graphics.mesa-26.3.1r1.descriptor.sig": {
+    "hashes": {
+     "sha256": "3b0003fdc078affaf5d011bf25ef27501fd5523910a596a94119578440f78d27"
+    },
+    "length": 64
+   },
+   "module-graphics.mesa-26.3.1r1.erofs": {
+    "hashes": {
+     "sha256": "a29ccdec9294b6cb96fcf8899a0df2f1d7ce2548eb266a91042a034b763f9621"
+    },
+    "length": 259268608
+   },
+   "module-graphics.mesa-26.3.1r1.toml": {
+    "hashes": {
+     "sha256": "a722917f28f86b68d8d95e99f8e36fa1383a997e0b66d9ad85bd8646a0d08585"
+    },
+    "length": 639
+   },
+   "module-graphics.mesa-26.3.1r1.verity": {
+    "hashes": {
+     "sha256": "82a0f9c55990d866a59d7c9fd219352c6ed4eab16ccf35bfe79c12f606fe8e39"
+    },
+    "length": 2048000
+   },
+   "module-graphics.nvidia-620.73.04r2.descriptor.json": {
+    "hashes": {
+     "sha256": "84fe50cdb6d59a89a72eaaea6db26e3aedf3e908041e27257fa5673ed5d72bd7"
+    },
+    "length": 1530
+   },
+   "module-graphics.nvidia-620.73.04r2.descriptor.sig": {
+    "hashes": {
+     "sha256": "a619508ddae725c00305de9ef98f5ffaa7e38d788924cdb2f203ccfb2e930875"
+    },
+    "length": 64
+   },
+   "module-graphics.nvidia-620.73.04r2.erofs": {
+    "hashes": {
+     "sha256": "e9ac1833f23f473b9026215e515a7e82ea1996d54557e099ad10f7861748d53e"
+    },
+    "length": 1666150400
+   },
+   "module-graphics.nvidia-620.73.04r2.toml": {
+    "hashes": {
+     "sha256": "0e3d40a1e737f5cfc357c3ab88e93b3f5d1f283336a7ed0334c7dfa0efa5d679"
+    },
+    "length": 621
+   },
+   "module-graphics.nvidia-620.73.04r2.verity": {
+    "hashes": {
+     "sha256": "913866da69b83c1484f26a01d3f6c3746cb83b2edd38c97a8c67d7cf4e0799b4"
+    },
+    "length": 13123584
+   },
+   "module-kernel.nvidia-620.73.04r1.descriptor.json": {
+    "hashes": {
+     "sha256": "7d3db6e97c523fe24c0c0fd19739455d1051e40b67c19ce69957da7023bcc48c"
+    },
+    "length": 1521
+   },
+   "module-kernel.nvidia-620.73.04r1.descriptor.sig": {
+    "hashes": {
+     "sha256": "baa35ee101d993d49ed8e593a71b410274bd9ef44106a8abeb1461cf57cd472c"
+    },
+    "length": 64
+   },
+   "module-kernel.nvidia-620.73.04r1.erofs": {
+    "hashes": {
+     "sha256": "343a9e7709b823786aedc49ca3dbb0660118e2038436344f43551d2ccff09dd1"
+    },
+    "length": 17473536
+   },
+   "module-kernel.nvidia-620.73.04r1.toml": {
+    "hashes": {
+     "sha256": "508f19faca1067dc0d58fe7569eeb0a52caa966ccd3559498140098fc346d6a7"
+    },
+    "length": 455
+   },
+   "module-kernel.nvidia-620.73.04r1.verity": {
+    "hashes": {
+     "sha256": "a54ea3ee36b6f036f4c3228f1fdfc7123ee743d7fff568ec29b2b42e766159f1"
+    },
+    "length": 143360
+   },
+   "module-runtime-2.44r2.descriptor.json": {
+    "hashes": {
+     "sha256": "ebf031cfbd56018344adcc7cbfee86f031a880505031349093928d2049f55d5b"
+    },
+    "length": 1514
+   },
+   "module-runtime-2.44r2.descriptor.sig": {
+    "hashes": {
+     "sha256": "c44e063c4eafa3d8b541806d31f973737e62350dd843bb5917b9a33043365f3f"
+    },
+    "length": 64
+   },
+   "module-runtime-2.44r2.erofs": {
+    "hashes": {
+     "sha256": "80c29084b5cb8ab887868a87a627aedf7ae01781fe1678ff2c624fd090b227fb"
+    },
+    "length": 70262784
+   },
+   "module-runtime-2.44r2.toml": {
+    "hashes": {
+     "sha256": "c344ce79f6f5873f081d62248689c2d71e793610b33af799d40a2dd6d545db9f"
+    },
+    "length": 283
+   },
+   "module-runtime-2.44r2.verity": {
+    "hashes": {
+     "sha256": "5ca3eac1dff16a94a2f181d2b3dfa289df521faf50ff13a3edf2b19c16017852"
+    },
+    "length": 565248
+   },
+   "module-runtime.lib32-2.44r1.descriptor.json": {
+    "hashes": {
+     "sha256": "16693a02d1ed09270a5f97e1ecc1f5a6b2cd6ed55d217486fff972185fa45d3e"
+    },
+    "length": 1522
+   },
+   "module-runtime.lib32-2.44r1.descriptor.sig": {
+    "hashes": {
+     "sha256": "85dfd8637276f16e1ee1327e79d5c4cc088237b96c2b252c640b23950d3ee1e1"
+    },
+    "length": 64
+   },
+   "module-runtime.lib32-2.44r1.erofs": {
+    "hashes": {
+     "sha256": "c03bb685433f1dab43f90a3ecd070aa330c41c6ecd3d15f549226b8042bad82d"
+    },
+    "length": 380178432
+   },
+   "module-runtime.lib32-2.44r1.toml": {
+    "hashes": {
+     "sha256": "93038bed67349d3b19fb985b68b52372fd658c3035907cf92c578db90a3f47da"
+    },
+    "length": 489
+   },
+   "module-runtime.lib32-2.44r1.verity": {
+    "hashes": {
+     "sha256": "b9e58ea2f28b860f0e98aaf5e0ac6a9c46a4f42617af0b1553f40f72e680559f"
+    },
+    "length": 3002368
+   },
+   "module-set-gaming.json": {
+    "hashes": {
+     "sha256": "f0f4d0de8d1db9c6ba335ea54500061eec83efc7c2c828a996409749d4bafee0"
+    },
+    "length": 3397
+   },
+   "module-smm-0.4.0r1.descriptor.json": {
+    "hashes": {
+     "sha256": "89a3d0a68b6a4f0d8a6bc95c424cf79cd627ebd174e33634224e31a13f31e2c2"
+    },
+    "length": 1504
+   },
+   "module-smm-0.4.0r1.descriptor.sig": {
+    "hashes": {
+     "sha256": "d7ce80c7b444f3e70123dc2a362c84830039c933425fde4d1a37ca4aa831f994"
+    },
+    "length": 64
+   },
+   "module-smm-0.4.0r1.erofs": {
+    "hashes": {
+     "sha256": "1b46e32b71771c4e15c0884a3345517bfda7aa942bc676384eaf504430359a2a"
+    },
+    "length": 19611648
+   },
+   "module-smm-0.4.0r1.toml": {
+    "hashes": {
+     "sha256": "b10d96fc2f0acfdb11af71b4280da7f4fbceebf09bb2de93940ba7551031d846"
+    },
+    "length": 261
+   },
+   "module-smm-0.4.0r1.verity": {
+    "hashes": {
+     "sha256": "ee17f081e84208eac2f75c8421268a2d9bde43414983e9f87196593b4ecbd229"
+    },
+    "length": 159744
+   },
+   "module-steam-1.0.0r1.descriptor.json": {
+    "hashes": {
+     "sha256": "df8253610976312c57ca74ed9eaaf24120dc72b3f218590e740b54e05c95a02b"
+    },
+    "length": 1501
+   },
+   "module-steam-1.0.0r1.descriptor.sig": {
+    "hashes": {
+     "sha256": "58c0238c9140fa4b8b5186c2f493317e546cfed7eacfb6033a8105805d9defc7"
+    },
+    "length": 64
+   },
+   "module-steam-1.0.0r1.erofs": {
+    "hashes": {
+     "sha256": "197883fcb52647f39402f13a30e21b10dda7c6318003dc67d1f32a22bdb10c38"
+    },
+    "length": 45056
+   },
+   "module-steam-1.0.0r1.toml": {
+    "hashes": {
+     "sha256": "ee5e20e82a8c17c342e2f38bfb577cd3e98b766f6598f957b702da042b4af509"
+    },
+    "length": 354
+   },
+   "module-steam-1.0.0r1.verity": {
+    "hashes": {
+     "sha256": "4db0bf22aa4f35b4eddd3705b89cfd08c53537549debc273c8fe8273d40c9786"
+    },
+    "length": 4096
+   },
+   "module-steam-1.0.0r2.descriptor.json": {
+    "hashes": {
+     "sha256": "bfd462dd3b645fc1ac42c876a3ab774afbd6454fc42451a12b783975f74d6df0"
+    },
+    "length": 1501
+   },
+   "module-steam-1.0.0r2.descriptor.sig": {
+    "hashes": {
+     "sha256": "69465bb0e4259da57dd6135b58d607915667a6a2ba454d213901802821d85066"
+    },
+    "length": 64
+   },
+   "module-steam-1.0.0r2.erofs": {
+    "hashes": {
+     "sha256": "bc88a3c3cbefecd5dae0c16630b7f6103c51c72641fb92974e173fb4f15b5c18"
+    },
+    "length": 45056
+   },
+   "module-steam-1.0.0r2.toml": {
+    "hashes": {
+     "sha256": "cfcc031f2456c84f05c0cf3dcc94dd45ab1e3bcb4ff02461aee902da0654aa96"
+    },
+    "length": 354
+   },
+   "module-steam-1.0.0r2.verity": {
+    "hashes": {
+     "sha256": "8f605bc9a031d11614aa042bc55701cd1a3a9c6cfe8c66a22151c42c570f8013"
+    },
+    "length": 4096
+   },
+   "module-steam.ge-proton-11-17-11.17.0r1.descriptor.json": {
+    "hashes": {
+     "sha256": "54534511a6f3a90b8e11bfd0377881292e1e226d4357a6f7472be71442eb6d78"
+    },
+    "length": 1535
+   },
+   "module-steam.ge-proton-11-17-11.17.0r1.descriptor.sig": {
+    "hashes": {
+     "sha256": "da6263412103c04b504cb6e19da4d08d464d3aa8d06b700c044cac60fe6b1332"
+    },
+    "length": 64
+   },
+   "module-steam.ge-proton-11-17-11.17.0r1.erofs": {
+    "hashes": {
+     "sha256": "b1949838303882f97a1a4650da8467f05bc4e02ddbe513bfa989f7c22fd1d003"
+    },
+    "length": 1644843008
+   },
+   "module-steam.ge-proton-11-17-11.17.0r1.toml": {
+    "hashes": {
+     "sha256": "4e0db2bd5a09c1edf36bf49fb13aced161f344e6508e1cdf73291011fad95c32"
+    },
+    "length": 275
+   },
+   "module-steam.ge-proton-11-17-11.17.0r1.verity": {
+    "hashes": {
+     "sha256": "dabf2514aff04fbed4530359811c3bdeadaef903e844a97b4d6c3c1fa432433b"
+    },
+    "length": 12959744
+   }
+  },
+  "version": 3
+ }
+}

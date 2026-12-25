@@ -1,0 +1,39 @@
+{
+ "signatures": [
+  {
+   "keyid": "9d04eb76df68d3553b8e16108c1745edb514a37139303f7c9b78845313a86a72",
+   "sig": "8e7b9e6d63adb886d1f6d5822b7bdce142de1490e4fb07eade085830bb8e4d5000c201dc63f1f37ae1fbed9318fd2afe8f5dc1ad9a5e570c0a2b3a97d014c909"
+  }
+ ],
+ "signed": {
+  "_type": "targets",
+  "delegations": {
+   "keys": {
+    "08aa82cbf82919040e2ec0a4a65c7bfae1c713cb397d3e04a5be8f4a0d75edee": {
+     "keytype": "ed25519",
+     "keyval": {
+      "public": "093a65b1818134f8bac63a8236471c476c52cfcc17ef3af4bb0fe1de9389cd85"
+     },
+     "scheme": "ed25519"
+    }
+   },
+   "roles": [
+    {
+     "keyids": [
+      "08aa82cbf82919040e2ec0a4a65c7bfae1c713cb397d3e04a5be8f4a0d75edee"
+     ],
+     "name": "modules",
+     "paths": [
+      "module-*"
+     ],
+     "terminating": true,
+     "threshold": 1
+    }
+   ]
+  },
+  "expires": "2027-03-18T14:16:38Z",
+  "spec_version": "1.0.31",
+  "targets": {},
+  "version": 1
+ }
+}
