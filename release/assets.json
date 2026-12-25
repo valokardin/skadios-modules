@@ -1,0 +1,231 @@
+{
+ "schema": "skadi.release-assets/1",
+ "run_id": 51805977396,
+ "release": "targets-1",
+ "assets": [
+  {
+   "name": "072aa4f15eebf47c6d0549623a83b34e3e1faa92c1e6104e54bff2230a9b6770.module-steam-1.0.0r6.erofs",
+   "sha256": "072aa4f15eebf47c6d0549623a83b34e3e1faa92c1e6104e54bff2230a9b6770",
+   "size": 45056,
+   "key": "gaming:steam",
+   "file": "payload.erofs"
+  },
+  {
+   "name": "178b1f100933488596abd7fb21150c218ad1e2574cfe1dd97cc47edaa7d0bc3f.module-desktop-1.0.0r2.verity",
+   "sha256": "178b1f100933488596abd7fb21150c218ad1e2574cfe1dd97cc47edaa7d0bc3f",
+   "size": 991232,
+   "key": "desktop:desktop",
+   "file": "verity.tree"
+  },
+  {
+   "name": "22b57ceb7a5039d262e4efbeda3a35eeb581a2970858c76f5cdd9ff532408e2a.module-steam-1.0.0r6.verity",
+   "sha256": "22b57ceb7a5039d262e4efbeda3a35eeb581a2970858c76f5cdd9ff532408e2a",
+   "size": 4096,
+   "key": "gaming:steam",
+   "file": "verity.tree"
+  },
+  {
+   "name": "4392b87d1e2b44b987fedaed2815d2c0b2f4d2adac724f954e05d2bdd7685b61.module-frameworks-1.0.0r1.erofs",
+   "sha256": "4392b87d1e2b44b987fedaed2815d2c0b2f4d2adac724f954e05d2bdd7685b61",
+   "size": 351338496,
+   "key": "desktop:frameworks",
+   "file": "payload.erofs"
+  },
+  {
+   "name": "44f8ad06993eb9b2fdada7d911978e9cb4e0b45805ad9bb25657c52f31428e46.module-base-9.12r4.erofs",
+   "sha256": "44f8ad06993eb9b2fdada7d911978e9cb4e0b45805ad9bb25657c52f31428e46",
+   "size": 251375616,
+   "key": "gaming:base",
+   "file": "payload.erofs"
+  },
+  {
+   "name": "4decf5b3bb4fbbc0d7431b5b7f53de447b8e3db01efc29108188cacfba572cab.module-graphics-1.26.0r1.verity",
+   "sha256": "4decf5b3bb4fbbc0d7431b5b7f53de447b8e3db01efc29108188cacfba572cab",
+   "size": 1007616,
+   "key": "gaming:graphics",
+   "file": "verity.tree"
+  },
+  {
+   "name": "5ca3eac1dff16a94a2f181d2b3dfa289df521faf50ff13a3edf2b19c16017852.module-runtime-2.44r2.verity",
+   "sha256": "5ca3eac1dff16a94a2f181d2b3dfa289df521faf50ff13a3edf2b19c16017852",
+   "size": 565248,
+   "key": "gaming:runtime",
+   "file": "verity.tree"
+  },
+  {
+   "name": "5d03fab2ec99c9bf5e7acb753743789161ca35fe4e3b1052125df9ca9216c5dd.module-developer.claude-1.0.0r2.verity",
+   "sha256": "5d03fab2ec99c9bf5e7acb753743789161ca35fe4e3b1052125df9ca9216c5dd",
+   "size": 4096,
+   "key": "desktop:developer.claude",
+   "file": "verity.tree"
+  },
+  {
+   "name": "787dafff57a7d2354b674a1d9f2991be082ec07df5f01120e229e53830b72311.module-desktop.plasma-6.8.3r2.verity",
+   "sha256": "787dafff57a7d2354b674a1d9f2991be082ec07df5f01120e229e53830b72311",
+   "size": 4755456,
+   "key": "desktop:desktop.plasma",
+   "file": "verity.tree"
+  },
+  {
+   "name": "80c29084b5cb8ab887868a87a627aedf7ae01781fe1678ff2c624fd090b227fb.module-runtime-2.44r2.erofs",
+   "sha256": "80c29084b5cb8ab887868a87a627aedf7ae01781fe1678ff2c624fd090b227fb",
+   "size": 70262784,
+   "key": "gaming:runtime",
+   "file": "payload.erofs"
+  },
+  {
+   "name": "82a0f9c55990d866a59d7c9fd219352c6ed4eab16ccf35bfe79c12f606fe8e39.module-graphics.mesa-26.3.1r2.verity",
+   "sha256": "82a0f9c55990d866a59d7c9fd219352c6ed4eab16ccf35bfe79c12f606fe8e39",
+   "size": 2048000,
+   "key": "gaming:graphics.mesa",
+   "file": "verity.tree"
+  },
+  {
+   "name": "89cac320a5ba56e42f088dcd4a8de0169a2def109b55066fdc60d090b9c6ea81.module-desktop.flatpak-1.18.6r1.erofs",
+   "sha256": "89cac320a5ba56e42f088dcd4a8de0169a2def109b55066fdc60d090b9c6ea81",
+   "size": 17195008,
+   "key": "desktop:desktop.flatpak",
+   "file": "payload.erofs"
+  },
+  {
+   "name": "8d9129ef47622c177cddbed35c53e3dd68ee9b83d0305256e0439c538eafe293.module-gaming-3.17.0r6.erofs",
+   "sha256": "8d9129ef47622c177cddbed35c53e3dd68ee9b83d0305256e0439c538eafe293",
+   "size": 889442304,
+   "key": "gaming:gaming",
+   "file": "payload.erofs"
+  },
+  {
+   "name": "986bc8d50e836de857187215bf0c1f0922d30d3e3076085a204140ccc5610fda.module-frameworks.kf6-6.32.0r1.verity",
+   "sha256": "986bc8d50e836de857187215bf0c1f0922d30d3e3076085a204140ccc5610fda",
+   "size": 2068480,
+   "key": "desktop:frameworks.kf6",
+   "file": "verity.tree"
+  },
+  {
+   "name": "9b5a94d9a123caca28b493cbbfd0cce58967c9b5aa09e2d3c9c4d637619c77e4.module-gaming-3.17.0r6.verity",
+   "sha256": "9b5a94d9a123caca28b493cbbfd0cce58967c9b5aa09e2d3c9c4d637619c77e4",
+   "size": 7012352,
+   "key": "gaming:gaming",
+   "file": "verity.tree"
+  },
+  {
+   "name": "a29ccdec9294b6cb96fcf8899a0df2f1d7ce2548eb266a91042a034b763f9621.module-graphics.mesa-26.3.1r2.erofs",
+   "sha256": "a29ccdec9294b6cb96fcf8899a0df2f1d7ce2548eb266a91042a034b763f9621",
+   "size": 259268608,
+   "key": "gaming:graphics.mesa",
+   "file": "payload.erofs"
+  },
+  {
+   "name": "a7a93dc9f5a51fdc68cb5e96ec613dca0fa582163ee2711cf394d43e9fa66558.module-frameworks.qt6-6.12.1r1.verity",
+   "sha256": "a7a93dc9f5a51fdc68cb5e96ec613dca0fa582163ee2711cf394d43e9fa66558",
+   "size": 4681728,
+   "key": "desktop:frameworks.qt6",
+   "file": "verity.tree"
+  },
+  {
+   "name": "aa50656239f487d88bd89c9d153687bceda9a4a7ae7fd6e1cd709c267f517b36.module-frameworks-1.0.0r1.verity",
+   "sha256": "aa50656239f487d88bd89c9d153687bceda9a4a7ae7fd6e1cd709c267f517b36",
+   "size": 2777088,
+   "key": "desktop:frameworks",
+   "file": "verity.tree"
+  },
+  {
+   "name": "b2e735ca4a78bcb5404927353bd37f8950d34a0a66d44d17f875718be07feb58.module-frameworks.kf6-6.32.0r1.erofs",
+   "sha256": "b2e735ca4a78bcb5404927353bd37f8950d34a0a66d44d17f875718be07feb58",
+   "size": 261963776,
+   "key": "desktop:frameworks.kf6",
+   "file": "payload.erofs"
+  },
+  {
+   "name": "b57e438355b732e45736d1902f5bd6d819ded31965bae65cdcb27dac08031821.module-frameworks.qt6-6.12.1r1.erofs",
+   "sha256": "b57e438355b732e45736d1902f5bd6d819ded31965bae65cdcb27dac08031821",
+   "size": 593686528,
+   "key": "desktop:frameworks.qt6",
+   "file": "payload.erofs"
+  },
+  {
+   "name": "b9e58ea2f28b860f0e98aaf5e0ac6a9c46a4f42617af0b1553f40f72e680559f.module-runtime.lib32-2.44r1.verity",
+   "sha256": "b9e58ea2f28b860f0e98aaf5e0ac6a9c46a4f42617af0b1553f40f72e680559f",
+   "size": 3002368,
+   "key": "gaming:runtime.lib32",
+   "file": "verity.tree"
+  },
+  {
+   "name": "c03bb685433f1dab43f90a3ecd070aa330c41c6ecd3d15f549226b8042bad82d.module-runtime.lib32-2.44r1.erofs",
+   "sha256": "c03bb685433f1dab43f90a3ecd070aa330c41c6ecd3d15f549226b8042bad82d",
+   "size": 380178432,
+   "key": "gaming:runtime.lib32",
+   "file": "payload.erofs"
+  },
+  {
+   "name": "ca9adfc4d2aa3802f8ee5e2aa5034ce19f68af58073e7e42a172bedbb76ef963.module-desktop-1.0.0r2.erofs",
+   "sha256": "ca9adfc4d2aa3802f8ee5e2aa5034ce19f68af58073e7e42a172bedbb76ef963",
+   "size": 125128704,
+   "key": "desktop:desktop",
+   "file": "payload.erofs"
+  },
+  {
+   "name": "d3d959dcdf7e734d02ec7d178a2e11e242cce441f54438dd1642662c06fe8bc1.module-desktop.plasma-6.8.3r2.erofs",
+   "sha256": "d3d959dcdf7e734d02ec7d178a2e11e242cce441f54438dd1642662c06fe8bc1",
+   "size": 603447296,
+   "key": "desktop:desktop.plasma",
+   "file": "payload.erofs"
+  },
+  {
+   "name": "d5328892a96b62fe7525dad0571a076499a8cbd5cd63c1011641335e31912658.module-containers-6.2.1r1.verity",
+   "sha256": "d5328892a96b62fe7525dad0571a076499a8cbd5cd63c1011641335e31912658",
+   "size": 921600,
+   "key": "desktop:containers",
+   "file": "verity.tree"
+  },
+  {
+   "name": "d6bc690ad4e48dcbf01264bb607242401b6ea743eea5297223b2376ced7eb44c.module-graphics-1.26.0r1.erofs",
+   "sha256": "d6bc690ad4e48dcbf01264bb607242401b6ea743eea5297223b2376ced7eb44c",
+   "size": 127217664,
+   "key": "gaming:graphics",
+   "file": "payload.erofs"
+  },
+  {
+   "name": "d9a683d2b9e7f054cf25aaa643d965fc7e016d5b3dffff07017e714c11f66eb0.module-developer.claude-1.0.0r2.erofs",
+   "sha256": "d9a683d2b9e7f054cf25aaa643d965fc7e016d5b3dffff07017e714c11f66eb0",
+   "size": 12288,
+   "key": "desktop:developer.claude",
+   "file": "payload.erofs"
+  },
+  {
+   "name": "de5c7bc3dc444debb9ce15b2d451cbe5e7a875cd09fad16ada17674b646a3951.module-containers-6.2.1r1.erofs",
+   "sha256": "de5c7bc3dc444debb9ce15b2d451cbe5e7a875cd09fad16ada17674b646a3951",
+   "size": 116097024,
+   "key": "desktop:containers",
+   "file": "payload.erofs"
+  },
+  {
+   "name": "f13456e0e8181ef6556dc1455873928710b42738786db284d4f06f57270d2b79.module-desktop.flatpak-1.18.6r1.verity",
+   "sha256": "f13456e0e8181ef6556dc1455873928710b42738786db284d4f06f57270d2b79",
+   "size": 139264,
+   "key": "desktop:desktop.flatpak",
+   "file": "verity.tree"
+  },
+  {
+   "name": "f1e98a6db808d2fcd920eee39636475155c29d6bd694bf6b5bb9c27a69ef30bb.module-base-9.12r4.verity",
+   "sha256": "f1e98a6db808d2fcd920eee39636475155c29d6bd694bf6b5bb9c27a69ef30bb",
+   "size": 1986560,
+   "key": "gaming:base",
+   "file": "verity.tree"
+  },
+  {
+   "name": "f2bd7eda53e20d494f0322fabfe3b1e839cbf559ba0c2798b2c67f3f66a69a57.module-developer-1.0.0r1.verity",
+   "sha256": "f2bd7eda53e20d494f0322fabfe3b1e839cbf559ba0c2798b2c67f3f66a69a57",
+   "size": 4096,
+   "key": "desktop:developer",
+   "file": "verity.tree"
+  },
+  {
+   "name": "f4cc0853a0182bc55db94932a1b2c8e63ed97053fdbf1430958f3fbda1ae1eac.module-developer-1.0.0r1.erofs",
+   "sha256": "f4cc0853a0182bc55db94932a1b2c8e63ed97053fdbf1430958f3fbda1ae1eac",
+   "size": 16384,
+   "key": "desktop:developer",
+   "file": "payload.erofs"
+  }
+ ]
+}
