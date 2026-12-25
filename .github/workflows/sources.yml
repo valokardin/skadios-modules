@@ -1,0 +1,112 @@
+# ADR-019: the corresponding source of published modules, collected from upstream
+# into the release sources-N. Written as JSON, which is YAML: checked by
+# ci/lint.py. Holds no signing key.
+{
+  "name": "sources",
+  "on": {
+    "push": {
+      "branches": [
+        "release"
+      ],
+      "paths": [
+        "release/sources.json"
+      ]
+    }
+  },
+  "permissions": {
+    "contents": "read"
+  },
+  "concurrency": {
+    "group": "sources",
+    "cancel-in-progress": false
+  },
+  "jobs": {
+    "plan": {
+      "runs-on": "ubuntu-24.04",
+      "timeout-minutes": 10,
+      "outputs": {
+        "matrix": "${{ steps.matrix.outputs.matrix }}"
+      },
+      "steps": [
+        {
+          "name": "checkout",
+          "uses": "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "with": {
+            "persist-credentials": false
+          }
+        },
+        {
+          "name": "lint and shards",
+          "id": "matrix",
+          "run": "set -euo pipefail\npython3 ci/lint.py .\npython3 ci/sources.py matrix release/sources.json --github-output \"$GITHUB_OUTPUT\""
+        }
+      ]
+    },
+    "collect": {
+      "needs": "plan",
+      "runs-on": "ubuntu-24.04",
+      "timeout-minutes": 300,
+      "environment": "release",
+      "permissions": {
+        "contents": "write"
+      },
+      "strategy": {
+        "fail-fast": false,
+        "max-parallel": 6,
+        "matrix": "${{ fromJSON(needs.plan.outputs.matrix) }}"
+      },
+      "env": {
+        "SHARD": "${{ matrix.shard }}"
+      },
+      "steps": [
+        {
+          "name": "checkout",
+          "uses": "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "with": {
+            "persist-credentials": false
+          }
+        },
+        {
+          "name": "free disk space (preinstalled SDKs the job does not use)",
+          "run": "set -euo pipefail\nsudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache /usr/local/share/boost /usr/share/swift\ndf -h /"
+        },
+        {
+          "name": "collect the sources (no token)",
+          "run": "set -euo pipefail\npython3 ci/sources.py collect release/sources.json \"$RUNNER_TEMP/sources\" --shard \"$SHARD\""
+        },
+        {
+          "name": "upload the archives",
+          "env": {
+            "GH_TOKEN": "${{ github.token }}"
+          },
+          "run": "set -euo pipefail\npython3 ci/sources.py upload release/sources.json \"$RUNNER_TEMP/sources\""
+        }
+      ]
+    },
+    "index": {
+      "needs": "collect",
+      "runs-on": "ubuntu-24.04",
+      "timeout-minutes": 20,
+      "environment": "release",
+      "permissions": {
+        "contents": "write"
+      },
+      "steps": [
+        {
+          "name": "checkout",
+          "uses": "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "with": {
+            "persist-credentials": false
+          }
+        },
+        {
+          "name": "completeness, SOURCES.json",
+          "env": {
+            "GH_TOKEN": "${{ github.token }}"
+          },
+          "run": "set -euo pipefail\npython3 ci/sources.py index release/sources.json \"$RUNNER_TEMP/sources\""
+        }
+      ]
+    }
+  }
+}

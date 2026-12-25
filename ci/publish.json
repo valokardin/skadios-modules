@@ -1,3 +1,20 @@
 {
-  "modules": []
+  "modules": [
+    "desktop:containers",
+    "desktop:desktop",
+    "desktop:desktop.flatpak",
+    "desktop:desktop.plasma",
+    "desktop:developer",
+    "desktop:developer.claude",
+    "desktop:frameworks",
+    "desktop:frameworks.kf6",
+    "desktop:frameworks.qt6",
+    "gaming:base",
+    "gaming:gaming",
+    "gaming:graphics",
+    "gaming:graphics.mesa",
+    "gaming:runtime",
+    "gaming:runtime.lib32",
+    "gaming:steam"
+  ]
 }

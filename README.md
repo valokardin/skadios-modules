@@ -140,8 +140,9 @@ GitHub Pages (`metadata/`).
   - musl libc, linked into the static boot binaries.
 - Module contents keep the licences of their Arch packages. A module is
   published only after every package licence in it has been reviewed.
-  GPL-family sources are published next to the release that contains the
-  binaries.
+  The corresponding source of every GPL-family package (recipe, patches,
+  upstream sources) is in the release `sources-N`; its `SOURCES.json` lists
+  all packages, licences and archives.
 - Steam and other components without redistribution rights are built for
   verification but never published.
 
@@ -149,6 +150,8 @@ GitHub Pages (`metadata/`).
 
 ```
 .github/workflows/build.yml   candidate builds (Z1/Z2)
+.github/workflows/publish.yml upload of the images the owner signed
+.github/workflows/sources.yml corresponding source, from upstream
 .github/workflows/pr.yml      pull-request lint (Z0)
 ci/sdk.json                   Build SDK pin: version, URL, SHA-256
 ci/fetch-sdk.py               download and verify the SDK
@@ -159,6 +162,7 @@ ci/parts.py                   per-job digests part; aggregation into candidates
 ci/image.py                   image of an admitted module for publication
 ci/publish.json               modules admitted for publication
 ci/publish.py                 upload of the files the owner signed
+ci/sources.py                 corresponding source of the published modules
 ci/lint.py                    workflow policy checks
 ```
 

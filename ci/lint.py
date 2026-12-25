@@ -21,6 +21,28 @@ PUBLISH = "publish.yml"
 PUBLISH_ON = {"push": {"branches": ["release"], "paths": ["release/assets.json"]}}
 PUBLISH_PERMISSIONS = {"actions": "read", "contents": "write"}
 TOKEN = "${{ github.token }}"
+# ADR-019 §3.1: corresponding source, collected from upstream by ci/sources.py.
+# The job that downloads holds the token only in its upload step.
+SOURCES = "sources.yml"
+SOURCES_ON = {"push": {"branches": ["release"], "paths": ["release/sources.json"]}}
+
+
+def sources_problems(doc):
+    jobs, problems = doc.get("jobs", {}), []
+    if doc.get("on") != SOURCES_ON or list(jobs) != ["plan", "collect", "index"]:
+        return ["sources: only on a push of release/sources.json to `release`; plan, collect, index"]
+    for name, job in jobs.items():
+        writes = name != "plan"
+        if (job.get("permissions"), job.get("environment")) != (
+                ({"contents": "write"}, "release") if writes else (None, None)):
+            problems.append(f"sources: {name}: permissions or environment")
+        for step in job["steps"]:
+            run = step.get("run", "")
+            if "github.token" in json.dumps(step) and not re.fullmatch(
+                    r'set -euo pipefail\npython3 ci/sources\.py (upload|index) '
+                    r'release/sources\.json "\$RUNNER_TEMP/sources"', run):
+                problems.append(f"sources: {name}: token in {step.get('name')}")
+    return problems
 
 
 def publish_problems(doc):
@@ -96,8 +118,12 @@ def check_workflow(path):
     doc = load(path)
     on = doc.get("on", {})
     publish = Path(path).name == PUBLISH
+    sources = Path(path).name == SOURCES
+    writer = publish or sources
     if publish:
         problems += publish_problems(doc)
+    if sources:
+        problems += sources_problems(doc)
     unknown = set(on) - TRIGGERS
     if unknown:
         problems.append(f"triggers not allowed: {sorted(unknown)}")
@@ -115,7 +141,7 @@ def check_workflow(path):
                 problems.append(f"{name}: matrix needs max-parallel")
             if strategy.get("matrix") != "${{ fromJSON(needs.plan.outputs.matrix) }}":
                 problems.append(f"{name}: the matrix must come from the plan job (registry)")
-        if not publish and "permissions" in job and job["permissions"] != {"contents": "read"}:
+        if not writer and "permissions" in job and job["permissions"] != {"contents": "read"}:
             problems.append(f"{name}: job permissions widened")
         if "pull_request" in on and set(on) != {"pull_request"}:
             problems.append("pull_request workflows run nothing else (Z0)")
@@ -144,7 +170,7 @@ def check_workflow(path):
             if "${{" in run:
                 problems.append(f"{name}: expression expanded into a shell: {step.get('name')}")
     for text in strings(doc):
-        if "github.token" in text and not (publish and text == TOKEN):
+        if "github.token" in text and not (writer and text == TOKEN):
             problems.append("github.token outside the publish job")
         if re.search(r"\bsecrets\.|GITHUB_TOKEN|ACTIONS_RUNTIME_TOKEN", text):
             problems.append(f"secret referenced: {text[:60]}")

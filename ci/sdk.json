@@ -1,5 +1,5 @@
 {
-  "version": "sdk-6",
-  "url": "https://github.com/valokardin/skadios-modules/releases/download/sdk-6/skadi-build-sdk-sdk-6.tar.zst",
-  "sha256": "d71046b6da72c71a43396b00897fd24ef136e66c84046d31113a3d8ac90636a0"
+  "version": "sdk-7",
+  "url": "https://github.com/valokardin/skadios-modules/releases/download/sdk-7/skadi-build-sdk-sdk-7.tar.zst",
+  "sha256": "d79beff7eaa0fb85741f9e90c793300dac772a45e41a08e627000dfe4d912e4f"
 }
